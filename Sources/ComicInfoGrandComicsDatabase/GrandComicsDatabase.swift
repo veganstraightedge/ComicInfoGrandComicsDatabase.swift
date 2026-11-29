@@ -50,6 +50,26 @@ public struct GrandComicsDatabase: ComicInfo.MetadataSource {
 
   public func issue(for match: ComicInfo.Match) async throws -> ComicInfo.Issue {
     guard let id = Int(match.id) else { throw GrandComicsDatabaseError.invalidIssueID(match.id) }
+    return try await issue(id: id)
+  }
+
+  /// The issue whose GCD page is `url`, such as `https://www.comics.org/issue/911609/`, or `nil`
+  /// for any other URL.
+  public func issue(at url: URL) async throws -> ComicInfo.Issue? {
+    guard let id = Self.issueID(url) else { return nil }
+    return try await issue(id: id)
+  }
+
+  /// The GCD's issue ID in an issue page's URL, `comics.org/issue/` then the ID.
+  private static func issueID(_ url: URL) -> Int? {
+    guard ["www.comics.org", "comics.org"].contains(url.host()) else { return nil }
+    let path = url.pathComponents.filter { $0 != "/" }
+    guard path.count == 2, path[0] == "issue" else { return nil }
+    return Int(path[1])
+  }
+
+  /// The issue with the GCD's `id`.
+  private func issue(id: Int) async throws -> ComicInfo.Issue {
     let found = try await client.issue(id)
     return IssueMapping(issue: found, id: id).issue
   }

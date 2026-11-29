@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`issue(at:)`**: the issue whose GCD page is a URL, such as one a person pasted, read with no search. It's `nil` for any other URL. Needs ComicInfo.swift 1.11.0.
+
 ## [0.1.0] - 2026-11-26
 
 ### Added
