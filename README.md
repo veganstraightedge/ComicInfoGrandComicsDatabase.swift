@@ -10,7 +10,7 @@ Its Ruby counterpart is [comicinfo-grand_comics_database](https://github.com/veg
 
 ```swift
 dependencies: [
-  .package(url: "https://github.com/veganstraightedge/ComicInfoGrandComicsDatabase.swift.git", from: "0.1.0")
+  .package(url: "https://github.com/veganstraightedge/ComicInfoGrandComicsDatabase.swift.git", from: "0.2.0")
 ]
 ```
 
