@@ -68,6 +68,38 @@ struct GrandComicsDatabaseTests {
     #expect(found.webLinks == ["https://www.comics.org/issue/911609/"])
   }
 
+  @Test func testAnIssuePageURLReadsTheIssue() async throws {
+    let url = try #require(URL(string: "https://www.comics.org/issue/911609/"))
+
+    let found = try #require(try await grandComicsDatabase.issue(at: url))
+
+    #expect(found.series == "Saga")
+    #expect(found.number == "1")
+    #expect(found.title == "Chapter One")
+    #expect(found.webLinks == ["https://www.comics.org/issue/911609/"])
+  }
+
+  @Test func testAnIssuePageURLIsReadWithoutItsSlashOrWWW() async throws {
+    for page in ["https://www.comics.org/issue/911609", "https://comics.org/issue/911609/"] {
+      let url = try #require(URL(string: page))
+      #expect(try await grandComicsDatabase.issue(at: url)?.number == "1", "\(page)")
+    }
+  }
+
+  @Test func testOtherURLsAreNotTheGCDsIssues() async throws {
+    let pages = [
+      "https://www.comics.org/series/66296/",
+      "https://www.comics.org/issue/911609/cover/4/",
+      "https://www.comics.org/issue/saga/",
+      "https://www.comics.org/",
+      "https://example.org/issue/911609/",
+    ]
+    for page in pages {
+      let url = try #require(URL(string: page))
+      #expect(try await grandComicsDatabase.issue(at: url) == nil, "\(page)")
+    }
+  }
+
   @Test func testCreditsGoToTheirRoles() async throws {
     let match = try #require(try await grandComicsDatabase.matches(for: issue).first)
     let found = try await grandComicsDatabase.issue(for: match)
