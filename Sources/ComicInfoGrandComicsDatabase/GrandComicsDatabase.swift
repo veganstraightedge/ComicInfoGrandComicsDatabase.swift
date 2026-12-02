@@ -26,8 +26,12 @@ public struct GrandComicsDatabase: ComicInfo.MetadataSource {
   /// - Parameters:
   ///   - userAgent: Names the app, such as "MyApp/1.0".
   ///   - session: The URL session requests are made with.
-  public init(userAgent: String, session: URLSession = .shared) {
-    client = Client(userAgent: userAgent, session: session)
+  ///   - recorder: Handed each response the GCD answers with, as the GCD sent it, such as to keep
+  ///     it on disk. Refused requests aren't handed to it.
+  public init(
+    userAgent: String, session: URLSession = .shared, recorder: (any ComicInfo.ResponseRecorder)? = nil
+  ) {
+    client = Client(userAgent: userAgent, session: session, recorder: recorder)
   }
 
   /// A sentence asking for a series, a number and a year when any is blank.
@@ -46,6 +50,15 @@ public struct GrandComicsDatabase: ComicInfo.MetadataSource {
   public func matches(for issue: ComicInfo.Issue) async throws -> [ComicInfo.Match] {
     let found = try await client.findIssues(series: issue.series ?? "", number: issue.number ?? "", year: issue.year ?? 0)
     return found.compactMap(Self.match).ranked(for: issue)
+  }
+
+  /// The issue in a response the GCD answered with for one issue, `issue/<id>/`, such as one a
+  /// recorder kept, read as `issue(for:)` reads it, with no network.
+  ///
+  /// The response doesn't give the issue's own ID, which its GCD page is named by, so it's `id`.
+  public static func issue(fromResponse body: Data, id: Int) throws -> ComicInfo.Issue {
+    let found: Responses.Issue = try Client.decode(body)
+    return IssueMapping(issue: found, id: id).issue
   }
 
   public func issue(for match: ComicInfo.Match) async throws -> ComicInfo.Issue {

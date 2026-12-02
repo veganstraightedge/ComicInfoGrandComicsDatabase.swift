@@ -100,6 +100,22 @@ struct GrandComicsDatabaseTests {
     }
   }
 
+  @Test func testAKeptResponseIsReadAsTheIssueWouldBe() async throws {
+    let fixture = try #require(
+      Bundle.module.url(forResource: "issue_911609", withExtension: "json", subdirectory: "Fixtures"))
+    let match = try #require(try await grandComicsDatabase.matches(for: issue).first)
+    let fetched = try await grandComicsDatabase.issue(for: match)
+
+    let kept = try GrandComicsDatabase.issue(fromResponse: Data(contentsOf: fixture), id: 911609)
+
+    #expect(kept.series == fetched.series)
+    #expect(kept.number == fetched.number)
+    #expect(kept.title == fetched.title)
+    #expect(kept.writer == fetched.writer)
+    #expect(kept.characters == fetched.characters)
+    #expect(kept.webLinks == ["https://www.comics.org/issue/911609/"])
+  }
+
   @Test func testCreditsGoToTheirRoles() async throws {
     let match = try #require(try await grandComicsDatabase.matches(for: issue).first)
     let found = try await grandComicsDatabase.issue(for: match)
