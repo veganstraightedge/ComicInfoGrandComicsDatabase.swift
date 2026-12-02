@@ -52,6 +52,15 @@ public struct GrandComicsDatabase: ComicInfo.MetadataSource {
     return found.compactMap(Self.match).ranked(for: issue)
   }
 
+  /// The issue in a response the GCD answered with for one issue, `issue/<id>/`, such as one a
+  /// recorder kept, read as `issue(for:)` reads it, with no network.
+  ///
+  /// The response doesn't give the issue's own ID, which its GCD page is named by, so it's `id`.
+  public static func issue(fromResponse body: Data, id: Int) throws -> ComicInfo.Issue {
+    let found: Responses.Issue = try Client.decode(body)
+    return IssueMapping(issue: found, id: id).issue
+  }
+
   public func issue(for match: ComicInfo.Match) async throws -> ComicInfo.Issue {
     guard let id = Int(match.id) else { throw GrandComicsDatabaseError.invalidIssueID(match.id) }
     return try await issue(id: id)
