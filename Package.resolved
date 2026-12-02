@@ -1,5 +1,5 @@
 {
-  "originHash" : "a9692a74c69e1b0cd59f88d7d0631a38b817b77da32f2d0cb4c59620c9a5aff3",
+  "originHash" : "4fc0679724e45521887bb5588f3f492df8fc87ef78f67faaef2a8feddd754683",
   "pins" : [
     {
       "identity" : "aexml",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/veganstraightedge/ComicInfo.swift.git",
       "state" : {
-        "revision" : "92c7c1e9a9940fc1153463787fd63bbab2f21001",
-        "version" : "1.11.0"
+        "revision" : "356973f525b34aef3210322789c40b9b28f7e251",
+        "version" : "1.12.0"
       }
     },
     {

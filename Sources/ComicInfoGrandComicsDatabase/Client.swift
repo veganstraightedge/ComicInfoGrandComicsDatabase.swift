@@ -3,6 +3,7 @@
 // ComicInfoGrandComicsDatabase
 //
 
+import ComicInfo
 import Foundation
 
 /// Calls the Grand Comics Database API, which needs no key.
@@ -14,6 +15,8 @@ struct Client: Sendable {
 
   let userAgent: String
   let session: URLSession
+  /// Handed each response read without error, or `nil`.
+  let recorder: (any ComicInfo.ResponseRecorder)?
 
   /// The issues numbered `number`, in series whose names contain `series`, from series that began in `year`.
   ///
@@ -44,6 +47,13 @@ struct Client: Sendable {
     if let response = response as? HTTPURLResponse, response.statusCode != 200 {
       throw GrandComicsDatabaseError.httpStatus(response.statusCode)
     }
+    let decoded: Resource = try Self.decode(data)
+    try recorder?.record(url: request.url!, body: data)
+    return decoded
+  }
+
+  /// A GCD response's JSON, decoded.
+  static func decode<Resource: Decodable>(_ data: Data) throws -> Resource {
     let decoder = JSONDecoder()
     decoder.keyDecodingStrategy = .convertFromSnakeCase
     return try decoder.decode(Resource.self, from: data)

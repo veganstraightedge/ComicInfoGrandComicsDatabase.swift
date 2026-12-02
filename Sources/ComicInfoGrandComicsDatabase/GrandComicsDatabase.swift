@@ -26,8 +26,12 @@ public struct GrandComicsDatabase: ComicInfo.MetadataSource {
   /// - Parameters:
   ///   - userAgent: Names the app, such as "MyApp/1.0".
   ///   - session: The URL session requests are made with.
-  public init(userAgent: String, session: URLSession = .shared) {
-    client = Client(userAgent: userAgent, session: session)
+  ///   - recorder: Handed each response the GCD answers with, as the GCD sent it, such as to keep
+  ///     it on disk. Refused requests aren't handed to it.
+  public init(
+    userAgent: String, session: URLSession = .shared, recorder: (any ComicInfo.ResponseRecorder)? = nil
+  ) {
+    client = Client(userAgent: userAgent, session: session, recorder: recorder)
   }
 
   /// A sentence asking for a series, a number and a year when any is blank.
